@@ -1,3 +1,42 @@
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { EventCard } from '@/components/event-card';
+import { events } from '@/lib/data';
+import { PlusCircle } from 'lucide-react';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="font-headline text-4xl md:text-5xl font-bold text-foreground">
+          Your Events
+        </h1>
+        <Button asChild>
+          <Link href="#">
+            <PlusCircle className="mr-2 h-4 w-4" /> Create Event
+          </Link>
+        </Button>
+      </div>
+
+      {events.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {events.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-20 border-2 border-dashed rounded-lg">
+          <h2 className="font-headline text-2xl font-semibold mb-2">
+            No events yet!
+          </h2>
+          <p className="text-muted-foreground mb-4">
+            Get the party started by creating your first event.
+          </p>
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" /> Create Event
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 }

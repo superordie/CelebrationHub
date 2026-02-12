@@ -1,0 +1,206 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import {
+  events,
+  guestsByEvent,
+  messagesByEvent,
+  tasksByEvent,
+} from '@/lib/data';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { Guest } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ChatWindow } from '@/components/chat-window';
+import { TaskList } from '@/components/task-list';
+import { Button } from '@/components/ui/button';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  MessageSquare,
+  ClipboardCheck,
+} from 'lucide-react';
+
+function getBadgeVariant(status: Guest['rsvp']) {
+  switch (status) {
+    case 'Attending':
+      return 'default';
+    case 'Declined':
+      return 'destructive';
+    case 'Pending':
+      return 'secondary';
+    default:
+      return 'outline';
+  }
+}
+
+export default function EventPage({ params }: { params: { id: string } }) {
+  const event = events.find((e) => e.id === params.id);
+  if (!event) {
+    notFound();
+  }
+
+  const guests = guestsByEvent[params.id] || [];
+  const messages = messagesByEvent[params.id] || [];
+  const tasks = tasksByEvent[params.id] || [];
+
+  const placeholder = PlaceHolderImages.find((p) => p.id === event.imageId);
+  const avatarPlaceholders = PlaceHolderImages.filter((p) => p.id.startsWith('avatar'));
+
+  const getAvatar = (avatarId: string) => {
+    return avatarPlaceholders.find(p => p.id === avatarId);
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Button variant="ghost" asChild className="mb-4">
+        <Link href="/">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Events
+        </Link>
+      </Button>
+
+      <div className="relative h-64 md:h-96 rounded-2xl overflow-hidden mb-8 shadow-2xl">
+        {placeholder && (
+          <Image
+            src={placeholder.imageUrl}
+            alt={placeholder.description}
+            fill
+            className="object-cover"
+            data-ai-hint={placeholder.imageHint}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-8">
+          <h1 className="font-headline text-4xl md:text-6xl font-bold text-white">
+            {event.name}
+          </h1>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1 flex flex-col gap-8">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl">
+                Event Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              <p className="flex items-center">
+                <Calendar className="h-5 w-5 mr-3 text-primary" />
+                <span>
+                  {new Date(event.date).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </span>
+              </p>
+              <p className="flex items-center">
+                <Clock className="h-5 w-5 mr-3 text-primary" />
+                <span>{event.time}</span>
+              </p>
+              <p className="flex items-center">
+                <MapPin className="h-5 w-5 mr-3 text-primary" />
+                <span>{event.location}</span>
+              </p>
+              <p className="pt-2 text-base text-muted-foreground">
+                {event.description}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="guests" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+              <TabsTrigger value="guests">
+                <Users className="mr-2 h-4 w-4" />
+                Guests ({guests.length})
+              </TabsTrigger>
+              <TabsTrigger value="chat">
+                <MessageSquare className="mr-2 h-4 w-4" />
+                Party Chat
+              </TabsTrigger>
+              <TabsTrigger value="tasks">
+                <ClipboardCheck className="mr-2 h-4 w-4" />
+                Tasks
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="guests">
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Guest List</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead className="text-right">RSVP</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {guests.map((guest) => (
+                        <TableRow key={guest.id}>
+                          <TableCell className="font-medium">
+                            {guest.name}
+                          </TableCell>
+                          <TableCell>{guest.email}</TableCell>
+                          <TableCell className="text-right">
+                            <Badge variant={getBadgeVariant(guest.rsvp)}>
+                              {guest.rsvp}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="chat">
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Party Chat</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ChatWindow initialMessages={messages} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="tasks">
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Task List</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <TaskList initialTasks={tasks} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </div>
+  );
+}
