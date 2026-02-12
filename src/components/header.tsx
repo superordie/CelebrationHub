@@ -20,12 +20,16 @@ export default function Header() {
                 <span className="hidden sm:inline ml-2">AI Planner</span>
               </Link>
             </Button>
-            <Button className="hidden sm:flex">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Create Event
+            <Button asChild className="hidden sm:flex">
+              <Link href="/create-event">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Create Event
+              </Link>
             </Button>
-             <Button size="icon" className="sm:hidden">
-              <PlusCircle className="h-4 w-4" />
+             <Button size="icon" asChild className="sm:hidden">
+              <Link href="/create-event">
+                <PlusCircle className="h-4 w-4" />
+              </Link>
             </Button>
           </div>
         </div>

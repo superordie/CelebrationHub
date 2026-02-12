@@ -12,7 +12,7 @@ export default function Home() {
           Your Events
         </h1>
         <Button asChild>
-          <Link href="#">
+          <Link href="/create-event">
             <PlusCircle className="mr-2 h-4 w-4" /> Create Event
           </Link>
         </Button>
@@ -32,8 +32,10 @@ export default function Home() {
           <p className="text-muted-foreground mb-4">
             Get the party started by creating your first event.
           </p>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Create Event
+          <Button asChild>
+            <Link href="/create-event">
+              <PlusCircle className="mr-2 h-4 w-4" /> Create Event
+            </Link>
           </Button>
         </div>
       )}
