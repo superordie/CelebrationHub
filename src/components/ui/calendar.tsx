@@ -31,14 +31,17 @@ function Calendar({
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
-        table: "w-full border-collapse block", // 'block' helps break the table behavior
-        head_row: "grid grid-cols-7 w-full", // Explicitly 7 columns
-        head_cell: "text-muted-foreground font-normal text-[0.8rem] w-full text-center py-2", 
-        row: "grid grid-cols-7 w-full mt-2", // Explicitly 7 columns
-        cell: "h-9 w-full text-center text-sm p-0 relative flex items-center justify-center [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+        table: "w-full border-collapse block",
+        head: "block w-full",
+        tbody: "block w-full",
+        head_row: "flex w-full",
+        head_cell:
+          "text-muted-foreground font-normal text-[0.8rem] flex-1 text-center",
+        row: "flex w-full mt-2",
+        cell: "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 flex-1",
         day: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
+          "h-9 w-9 p-0 font-normal aria-selected:opacity-100 mx-auto"
         ),
         day_range_end: "day-range-end",
         day_selected:
