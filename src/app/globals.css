@@ -67,3 +67,18 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* START: Definitive fix for DayPicker alignment */
+.rdp-head_row, .rdp-row {
+  display: flex !important;
+  width: 100% !important;
+}
+
+.rdp-head_cell, .rdp-cell {
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+}
+/* END: Definitive fix for DayPicker alignment */
