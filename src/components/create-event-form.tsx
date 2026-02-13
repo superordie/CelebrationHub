@@ -25,6 +25,7 @@ import { CalendarIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Event } from '@/lib/types';
+import { getAIImageId } from '@/lib/actions';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Please provide an event name.'),
@@ -40,7 +41,7 @@ export function CreateEventForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [minDate, setMinDate] = useState<Date | null>(null);
+  const [minDate, setMinDate] = useState<Date | undefined>(undefined);
 
   useEffect(() => {
     setMinDate(new Date(new Date().setHours(0, 0, 0, 0)));
@@ -58,16 +59,17 @@ export function CreateEventForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
-
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
     
     try {
       const storedEvents = localStorage.getItem('events');
       const events: Event[] = storedEvents ? JSON.parse(storedEvents) : [];
       
-      const imageIds = ['event-1', 'event-2', 'event-3', 'event-4'];
-      const randomImageId = imageIds[Math.floor(Math.random() * imageIds.length)];
+      const imageResponse = await getAIImageId({
+        eventName: values.name,
+        eventDescription: values.description,
+      });
+
+      const imageId = imageResponse.data?.imageId ?? 'event-1';
 
       const newEvent: Event = {
         id: new Date().getTime().toString(),
@@ -76,7 +78,7 @@ export function CreateEventForm() {
         time: values.time,
         location: values.location,
         description: values.description,
-        imageId: randomImageId,
+        imageId: imageId,
       };
 
       const updatedEvents = [newEvent, ...events];
@@ -137,16 +139,16 @@ export function CreateEventForm() {
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full pl-3 text-left font-normal',
+                              'w-full justify-start text-left font-normal',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
                             {field.value ? (
                               format(field.value, 'PPP')
                             ) : (
                               <span>Pick a date</span>
                             )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
@@ -155,7 +157,7 @@ export function CreateEventForm() {
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
-                          disabled={(date) => (minDate ? date < minDate : true)}
+                          disabled={(date) => (minDate ? date < minDate : false)}
                           initialFocus
                         />
                       </PopoverContent>
