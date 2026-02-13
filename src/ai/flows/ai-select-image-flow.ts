@@ -41,8 +41,8 @@ Here are the descriptions for each image ID:
 Event Name: {{{eventName}}}
 Event Description: {{{eventDescription}}}
 
-Select only one image ID from the list ['event-1', 'event-2', 'event-3', 'event-4'].
-Your response must be a JSON object with the "imageId" key.`,
+Select only one image ID from the list ['event-1', 'event-2', 'event-3', 'event-4'] and provide your response as a JSON object that adheres to the following schema:
+{{jsonSchema output.schema}}`,
 });
 
 const selectEventImageFlow = ai.defineFlow(

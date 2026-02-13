@@ -38,10 +38,8 @@ export async function getAIImageId(
     const output = await selectEventImage(input);
     return { success: true, data: output };
   } catch (e: any) {
-    console.error('AI image selection failed, falling back to random.', e);
-    const imageIds = ['event-1', 'event-2', 'event-3', 'event-4'] as const;
-    const randomImageId =
-      imageIds[Math.floor(Math.random() * imageIds.length)];
-    return { success: true, data: { imageId: randomImageId } };
+    console.error('AI image selection failed, falling back to default.', e);
+    // Fallback to a default generic event image instead of random
+    return { success: true, data: { imageId: 'event-1' } };
   }
 }
