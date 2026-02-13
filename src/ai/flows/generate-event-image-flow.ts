@@ -37,13 +37,18 @@ const generateEventImageFlow = ai.defineFlow(
     outputSchema: GenerateEventImageOutputSchema,
   },
   async ({ prompt }) => {
-    const { media } = await ai.generate({
+    const response = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt,
     });
 
-    if (!media.url) {
-      throw new Error('Image generation failed.');
+    const media = response.media;
+
+    if (!media || !media.url) {
+      // It's possible for generation to succeed without returning an image
+      // (e.g. if the prompt is unsafe).
+      console.error('Image generation succeeded but did not return an image.', response);
+      throw new Error('The image could not be generated. The prompt may be unsafe or the model may be unavailable.');
     }
 
     return { imageUrl: media.url };
