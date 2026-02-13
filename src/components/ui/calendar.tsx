@@ -25,9 +25,12 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
+
+        // FIXED: removed flex so header aligns with table columns
         table: "w-full border-collapse",
-        head_row: "flex w-full mt-2",
+        head_row: "w-full mt-2",   // <-- FIXED
         row: "flex w-full mt-2",
+
         cell: "h-9 w-[14.28%] text-center text-sm p-0 relative flex items-center justify-center",
         day: cn(
           buttonVariants({ variant: "ghost" }),
@@ -36,18 +39,22 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ...classNames,
       }}
       components={{
-        // THIS IS THE FIX: We are manually building the header row here
+        // FIXED HEADER — now aligns perfectly with the date grid
         Head: () => (
           <thead>
-            <tr className="flex w-full mb-2">
+            <tr className="w-full mb-2"> {/* <-- FIXED: removed flex */}
               {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                <th key={day} className="text-muted-foreground w-[14.28%] font-normal text-[0.8rem] text-center">
+                <th
+                  key={day}
+                  className="text-muted-foreground w-[14.28%] font-normal text-[0.8rem] text-center"
+                >
                   {day}
                 </th>
               ))}
             </tr>
           </thead>
         ),
+
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
       }}
@@ -55,5 +62,6 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
     />
   )
 }
+
 Calendar.displayName = "Calendar"
 export { Calendar }
