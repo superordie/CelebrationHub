@@ -41,11 +41,10 @@ export function CreateEventForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [minDate, setMinDate] = useState<Date | undefined>(undefined);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // Set minDate on the client to avoid hydration mismatch
-    setMinDate(new Date(new Date().setHours(0, 0, 0, 0)));
+    setIsClient(true);
   }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -151,15 +150,17 @@ export function CreateEventForm() {
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) =>
-                            minDate ? date < minDate : false
-                          }
-                          initialFocus
-                        />
+                        {isClient && (
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date < new Date(new Date().setHours(0, 0, 0, 0))
+                            }
+                            initialFocus
+                          />
+                        )}
                       </PopoverContent>
                     </Popover>
                     <FormMessage />
