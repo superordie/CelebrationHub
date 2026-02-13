@@ -48,6 +48,7 @@ export function CreateEventForm() {
   const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
+    // Set minDate on the client to avoid hydration mismatch
     setMinDate(new Date(new Date().setHours(0, 0, 0, 0)));
   }, []);
 
@@ -83,10 +84,14 @@ export function CreateEventForm() {
       if (response.success && response.data?.imageUrl) {
         setImageUrl(response.data.imageUrl);
       } else {
+        let description = 'Could not generate an image. Please try again.';
+        if (response.error?.includes('billed users')) {
+          description = 'This feature requires a billing-enabled Google Cloud project.';
+        }
         toast({
           variant: 'destructive',
           title: 'Image generation failed.',
-          description: response.error || 'Could not generate an image. Please try again.',
+          description,
         });
       }
     } catch (error) {
