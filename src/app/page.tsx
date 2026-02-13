@@ -7,9 +7,11 @@ import { EventCard } from '@/components/event-card';
 import { initialEvents } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -20,6 +22,16 @@ export default function Home() {
       setEvents(initialEvents);
     }
   }, []);
+
+  const handleDeleteEvent = (eventId: string) => {
+    const updatedEvents = events.filter((event) => event.id !== eventId);
+    setEvents(updatedEvents);
+    localStorage.setItem('events', JSON.stringify(updatedEvents));
+    toast({
+      title: 'Event Deleted',
+      description: 'The event has been successfully removed.',
+    });
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -37,7 +49,7 @@ export default function Home() {
       {events.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} onDelete={handleDeleteEvent} />
           ))}
         </div>
       ) : (
