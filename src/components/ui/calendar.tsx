@@ -8,7 +8,12 @@ import { buttonVariants } from "@/components/ui/button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
-function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
+function Calendar({
+  className,
+  classNames,
+  showOutsideDays = true,
+  ...props
+}: CalendarProps) {
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -25,31 +30,27 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
+
+        // Use a 7-column grid for both header and rows so everything lines up
         table: "w-full border-collapse",
-        head_row: "w-full mt-2",
-        row: "flex w-full mt-2",
-        cell: "h-9 w-[14.28%] text-center text-sm p-0 relative flex items-center justify-center",
+        head_row: "grid grid-cols-7 mt-2",
+        row: "grid grid-cols-7 mt-2",
+
+        // Header cells
+        head_cell:
+          "text-muted-foreground font-normal text-[0.8rem] text-center",
+
+        // Day cells
+        cell:
+          "h-9 text-center text-sm p-0 relative flex items-center justify-center",
         day: cn(
           buttonVariants({ variant: "ghost" }),
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
         ),
+
         ...classNames,
       }}
       components={{
-        Head: () => (
-          <thead>
-            <tr className="w-full mb-2">
-              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                <th
-                  key={day}
-                  className="text-muted-foreground w-[14.28%] font-normal text-[0.8rem] text-center"
-                >
-                  {day}
-                </th>
-              ))}
-            </tr>
-          </thead>
-        ),
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
       }}
@@ -57,5 +58,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
     />
   )
 }
+
 Calendar.displayName = "Calendar"
+
 export { Calendar }
