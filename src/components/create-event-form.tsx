@@ -83,14 +83,18 @@ export function CreateEventForm() {
       if (response.success && response.data?.imageUrl) {
         setImageUrl(response.data.imageUrl);
       } else {
-        throw new Error(response.error || 'Failed to generate image');
+        toast({
+          variant: 'destructive',
+          title: 'Image generation failed.',
+          description: response.error || 'Could not generate an image. Please try again.',
+        });
       }
     } catch (error) {
       console.error('Failed to generate image:', error);
       toast({
         variant: 'destructive',
         title: 'Image generation failed.',
-        description: 'Could not generate an image. Please try again.',
+        description: 'An unexpected error occurred. Please try again.',
       });
     } finally {
       setIsGenerating(false);
@@ -168,7 +172,7 @@ export function CreateEventForm() {
                 control={form.control}
                 name="date"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col">
+                  <FormItem>
                     <FormLabel>Date</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
