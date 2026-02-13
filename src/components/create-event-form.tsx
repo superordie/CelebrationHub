@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,6 +39,11 @@ export function CreateEventForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [minDate, setMinDate] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setMinDate(new Date(new Date().setHours(0, 0, 0, 0)));
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -125,9 +130,7 @@ export function CreateEventForm() {
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
-                          disabled={(date) =>
-                            date < new Date(new Date().setHours(0,0,0,0))
-                          }
+                          disabled={(date) => (minDate ? date < minDate : true)}
                           initialFocus
                         />
                       </PopoverContent>
