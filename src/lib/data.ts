@@ -1,6 +1,6 @@
 import type { Event, Guest, Message, Task } from '@/lib/types';
 
-export const events: Event[] = [
+export const initialEvents: Event[] = [
   {
     id: '1',
     name: "Sarah's 30th Birthday Bash",

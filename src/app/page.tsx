@@ -1,10 +1,26 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { EventCard } from '@/components/event-card';
-import { events } from '@/lib/data';
+import { initialEvents } from '@/lib/data';
+import type { Event } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 
 export default function Home() {
+  const [events, setEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    const storedEvents = localStorage.getItem('events');
+    if (storedEvents) {
+      setEvents(JSON.parse(storedEvents));
+    } else {
+      localStorage.setItem('events', JSON.stringify(initialEvents));
+      setEvents(initialEvents);
+    }
+  }, []);
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">

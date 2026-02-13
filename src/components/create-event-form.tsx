@@ -24,6 +24,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import type { Event } from '@/lib/types';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Please provide an event name.'),
@@ -55,24 +56,48 @@ export function CreateEventForm() {
     },
   });
 
-  // This is a mock function.
-  // In a real app, this would save the event to a database.
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
 
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    console.log(values);
+    try {
+      const storedEvents = localStorage.getItem('events');
+      const events: Event[] = storedEvents ? JSON.parse(storedEvents) : [];
+      
+      const imageIds = ['event-1', 'event-2', 'event-3', 'event-4'];
+      const randomImageId = imageIds[Math.floor(Math.random() * imageIds.length)];
 
-    setLoading(false);
-    
-    toast({
-        title: "Event Created!",
-        description: "Your event has been created successfully. (This is a demo and the event was not actually saved).",
-    });
+      const newEvent: Event = {
+        id: new Date().getTime().toString(),
+        name: values.name,
+        date: format(values.date, 'yyyy-MM-dd'),
+        time: values.time,
+        location: values.location,
+        description: values.description,
+        imageId: randomImageId,
+      };
 
-    router.push('/');
+      const updatedEvents = [newEvent, ...events];
+      localStorage.setItem('events', JSON.stringify(updatedEvents));
+
+      toast({
+          title: "Event Created!",
+          description: "Your event has been created successfully.",
+      });
+
+      router.push('/');
+    } catch (error) {
+      console.error("Failed to save event:", error);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: "Could not save the event.",
+      });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

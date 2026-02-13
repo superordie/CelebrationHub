@@ -1,14 +1,16 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import {
-  events,
   guestsByEvent,
   messagesByEvent,
   tasksByEvent,
 } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import type { Guest } from '@/lib/types';
+import type { Event, Guest } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -20,7 +22,6 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChatWindow } from '@/components/chat-window';
 import { TaskList } from '@/components/task-list';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import {
   MessageSquare,
   ClipboardCheck,
 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function getBadgeVariant(status: Guest['rsvp']) {
   switch (status) {
@@ -47,8 +49,34 @@ function getBadgeVariant(status: Guest['rsvp']) {
   }
 }
 
-export default function EventPage({ params }: { params: { id: string } }) {
-  const event = events.find((e) => e.id === params.id);
+export default function EventPage() {
+  const params = useParams<{ id: string }>();
+  const [event, setEvent] = useState<Event | null | undefined>(undefined);
+
+  useEffect(() => {
+    const storedEvents = localStorage.getItem('events');
+    const allEvents: Event[] = storedEvents ? JSON.parse(storedEvents) : [];
+    const currentEvent = allEvents.find((e) => e.id === params.id);
+    setEvent(currentEvent || null);
+  }, [params.id]);
+
+  if (event === undefined) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Skeleton className="h-10 w-40 mb-4" />
+        <Skeleton className="h-96 w-full rounded-2xl mb-8" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-1">
+            <Skeleton className="h-64 w-full" />
+          </div>
+          <div className="lg:col-span-2">
+            <Skeleton className="h-96 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!event) {
     notFound();
   }
@@ -58,11 +86,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
   const tasks = tasksByEvent[params.id] || [];
 
   const placeholder = PlaceHolderImages.find((p) => p.id === event.imageId);
-  const avatarPlaceholders = PlaceHolderImages.filter((p) => p.id.startsWith('avatar'));
-
-  const getAvatar = (avatarId: string) => {
-    return avatarPlaceholders.find(p => p.id === avatarId);
-  }
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -108,6 +131,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric',
+                    timeZone: 'UTC',
                   })}
                 </span>
               </p>
