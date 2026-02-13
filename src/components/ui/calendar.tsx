@@ -3,6 +3,7 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DayPicker } from "react-day-picker"
+
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -30,24 +31,14 @@ function Calendar({
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
-
-        // FIX: Use a 7-column grid for header + rows
-        table: "w-full border-collapse",
-        head_row: "grid grid-cols-7 mt-2",
-        row: "grid grid-cols-7 mt-2",
-
-        // FIX: Header cells now align perfectly
-        head_cell:
-          "text-muted-foreground font-normal text-[0.8rem] text-center",
-
-        // Day cells
-        cell:
-          "h-9 text-center text-sm p-0 relative flex items-center justify-center",
+        weekdays: "grid grid-cols-7 mt-2",
+        weekday: "text-muted-foreground font-normal text-[0.8rem] text-center",
+        week: "grid grid-cols-7 mt-2",
         day: cn(
           buttonVariants({ variant: "ghost" }),
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
         ),
-
+        cell: "flex items-center justify-center p-0",
         ...classNames,
       }}
       components={{
@@ -60,4 +51,5 @@ function Calendar({
 }
 
 Calendar.displayName = "Calendar"
+
 export { Calendar }
