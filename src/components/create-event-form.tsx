@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import Image from 'next/image';
 
 import {
   Form,
@@ -22,11 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Event } from '@/lib/types';
-import { generateAIImage } from '@/lib/actions';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const formSchema = z.object({
@@ -44,8 +42,6 @@ export function CreateEventForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [minDate, setMinDate] = useState<Date | undefined>(undefined);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     // Set minDate on the client to avoid hydration mismatch
@@ -61,50 +57,6 @@ export function CreateEventForm() {
       description: '',
     },
   });
-
-  const handleGenerateImage = async () => {
-    const { name, description } = form.getValues();
-    if (!name || !description) {
-      toast({
-        variant: 'destructive',
-        title: 'Name and Description needed',
-        description:
-          'Please fill out the event name and description before generating an image.',
-      });
-      return;
-    }
-
-    setIsGenerating(true);
-    setImageUrl(null);
-
-    try {
-      const response = await generateAIImage({
-        prompt: `A vibrant, high-quality, professional photo for an event called "${name}", that is about "${description}". The image should be appealing and suitable for an event listing.`,
-      });
-      if (response.success && response.data?.imageUrl) {
-        setImageUrl(response.data.imageUrl);
-      } else {
-        let description = 'Could not generate an image. Please try again.';
-        if (response.error?.includes('billed users')) {
-          description = 'This feature requires a billing-enabled Google Cloud project.';
-        }
-        toast({
-          variant: 'destructive',
-          title: 'Image generation failed.',
-          description,
-        });
-      }
-    } catch (error) {
-      console.error('Failed to generate image:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Image generation failed.',
-        description: 'An unexpected error occurred. Please try again.',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -124,7 +76,7 @@ export function CreateEventForm() {
         time: values.time,
         location: values.location,
         description: values.description,
-        imageUrl: imageUrl || defaultImageUrl!,
+        imageUrl: defaultImageUrl!,
       };
 
       const updatedEvents = [newEvent, ...events];
@@ -260,56 +212,8 @@ export function CreateEventForm() {
                 </FormItem>
               )}
             />
-            
-            <FormItem>
-              <FormLabel>Event Image</FormLabel>
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="grid gap-4">
-                    {isGenerating && (
-                      <div className="flex flex-col items-center justify-center h-48 bg-muted rounded-md">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
-                        <p className="text-muted-foreground">
-                          Generating your image...
-                        </p>
-                      </div>
-                    )}
-                    {!isGenerating && imageUrl && (
-                      <div className="relative aspect-[3/2] w-full rounded-md overflow-hidden">
-                        <Image
-                          src={imageUrl}
-                          alt="Generated event image"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
-                    {!isGenerating && !imageUrl && (
-                      <div className="flex flex-col items-center justify-center h-48 bg-muted/50 border-dashed border-2 rounded-md">
-                        <p className="text-muted-foreground">
-                          Generate an image with AI
-                        </p>
-                      </div>
-                    )}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleGenerateImage}
-                      disabled={isGenerating}
-                    >
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating
-                        ? 'Generating...'
-                        : imageUrl
-                        ? 'Generate Another Image'
-                        : 'Generate Image with AI'}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </FormItem>
 
-            <Button type="submit" className="w-full" disabled={loading || isGenerating}>
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
