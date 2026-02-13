@@ -1,5 +1,4 @@
 import type { Event } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -30,22 +29,17 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, onDelete }: EventCardProps) {
-  const placeholder = PlaceHolderImages.find((p) => p.id === event.imageId);
-
   return (
     <Card className="flex flex-col overflow-hidden transform hover:scale-105 transition-transform duration-300 ease-in-out shadow-lg hover:shadow-2xl group">
       <CardHeader className="p-0 relative">
-        {placeholder && (
-          <div className="aspect-[3/2] w-full relative">
-            <Image
-              src={placeholder.imageUrl}
-              alt={placeholder.description}
-              fill
-              className="object-cover"
-              data-ai-hint={placeholder.imageHint}
-            />
-          </div>
-        )}
+        <div className="aspect-[3/2] w-full relative">
+          <Image
+            src={event.imageUrl}
+            alt={event.name}
+            fill
+            className="object-cover"
+          />
+        </div>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button

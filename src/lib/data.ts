@@ -8,7 +8,7 @@ export const initialEvents: Event[] = [
     time: '19:00',
     location: 'The Grand Ballroom, 123 Festive Ave',
     description: "Join us to celebrate Sarah turning 30! Get ready for a night of music, dancing, and great company. It's going to be a night to remember!",
-    imageId: 'event-1',
+    imageUrl: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiaXJ0aGRheSUyMHBhcnR5fGVufDB8fHx8MTc3MDkxNTA4NHww&ixlib=rb-4.1.0&q=80&w=1080',
   },
   {
     id: '2',
@@ -17,7 +17,7 @@ export const initialEvents: Event[] = [
     time: '14:00',
     location: 'Central Park, Great Lawn',
     description: "Our yearly summer get-together. Bring your family and friends for some fun in the sun, with grilling, games, and good vibes.",
-    imageId: 'event-2',
+    imageUrl: 'https://images.unsplash.com/photo-1690245920097-40f9ee7c558a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdW1tZXIlMjBiYXJiZWN1ZXxlbnwwfHx8fDE3NzA5MzY1MDF8MA&ixlib=rb-4.1.0&q=80&w=1080',
   },
   {
     id: '3',
@@ -26,7 +26,7 @@ export const initialEvents: Event[] = [
     time: '18:00',
     location: 'Innovatech HQ Rooftop',
     description: "Celebrating the successful launch of Project Phoenix. An evening of cocktails, networking, and acknowledging the team's hard work.",
-    imageId: 'event-3',
+    imageUrl: 'https://images.unsplash.com/photo-1560439514-4e9645039924?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb3Jwb3JhdGUlMjBldmVudHxlbnwwfHx8fDE3NzA4OTIxOTh8MA&ixlib=rb-4.1.0&q=80&w=1080',
   },
 ];
 

@@ -9,7 +9,6 @@ import {
   messagesByEvent,
   tasksByEvent,
 } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Event, Guest } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -35,6 +34,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 function getBadgeVariant(status: Guest['rsvp']) {
   switch (status) {
@@ -55,9 +55,23 @@ export default function EventPage() {
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
-    const allEvents: Event[] = storedEvents ? JSON.parse(storedEvents) : [];
-    const currentEvent = allEvents.find((e) => e.id === params.id);
-    setEvent(currentEvent || null);
+    if (storedEvents) {
+      const allEvents: any[] = JSON.parse(storedEvents);
+      let currentEvent = allEvents.find((e) => e.id === params.id);
+      if (currentEvent && currentEvent.imageId && !currentEvent.imageUrl) {
+        const placeholder = PlaceHolderImages.find(
+          (p) => p.id === currentEvent.imageId
+        );
+        currentEvent = {
+          ...currentEvent,
+          imageUrl: placeholder?.imageUrl || '',
+          imageId: undefined,
+        };
+      }
+      setEvent(currentEvent || null);
+    } else {
+      setEvent(null);
+    }
   }, [params.id]);
 
   if (event === undefined) {
@@ -85,8 +99,6 @@ export default function EventPage() {
   const messages = messagesByEvent[params.id] || [];
   const tasks = tasksByEvent[params.id] || [];
 
-  const placeholder = PlaceHolderImages.find((p) => p.id === event.imageId);
-
   return (
     <div className="container mx-auto px-4 py-8">
       <Button variant="ghost" asChild className="mb-4">
@@ -97,15 +109,12 @@ export default function EventPage() {
       </Button>
 
       <div className="relative h-64 md:h-96 rounded-2xl overflow-hidden mb-8 shadow-2xl">
-        {placeholder && (
-          <Image
-            src={placeholder.imageUrl}
-            alt={placeholder.description}
-            fill
-            className="object-cover"
-            data-ai-hint={placeholder.imageHint}
-          />
-        )}
+        <Image
+          src={event.imageUrl}
+          alt={event.name}
+          fill
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8">
           <h1 className="font-headline text-4xl md:text-6xl font-bold text-white">

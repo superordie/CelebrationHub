@@ -8,6 +8,7 @@ import { initialEvents } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -16,7 +17,17 @@ export default function Home() {
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
     if (storedEvents) {
-      setEvents(JSON.parse(storedEvents));
+      let allEvents: any[] = JSON.parse(storedEvents);
+      // Simple migration for old data structure
+      const migratedEvents = allEvents.map((e: any) => {
+        if (e.imageId && !e.imageUrl) {
+          const placeholder = PlaceHolderImages.find((p) => p.id === e.imageId);
+          return { ...e, imageUrl: placeholder?.imageUrl || '', imageId: undefined };
+        }
+        return e;
+      });
+      setEvents(migratedEvents as Event[]);
+      localStorage.setItem('events', JSON.stringify(migratedEvents));
     } else {
       localStorage.setItem('events', JSON.stringify(initialEvents));
       setEvents(initialEvents);

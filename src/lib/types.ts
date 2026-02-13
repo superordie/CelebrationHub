@@ -5,7 +5,7 @@ export interface Event {
   time: string;
   location: string;
   description: string;
-  imageId: string;
+  imageUrl: string;
 }
 
 export interface Guest {
