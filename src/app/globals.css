@@ -67,3 +67,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Calendar Alignment Fix */
+[data-rdp-root] table { display: flex !important; flex-direction: column !important; width: 100% !important; }
+[data-rdp-root] thead, [data-rdp-root] tbody { display: block !important; width: 100% !important; }
+[data-rdp-root] tr { display: flex !important; justify-content: space-between !important; width: 100% !important; }
