@@ -7,11 +7,11 @@ export default function IntroPage() {
   return (
     <div className="relative h-full flex flex-col items-center justify-center text-center px-4">
       <Image
-        src="https://images.unsplash.com/photo-1574577457883-9d87785e6499?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-        alt="Fireworks celebrating an event"
+        src="https://images.unsplash.com/photo-1517457373958-b7bdd4e87205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
+        alt="People enjoying a celebration"
         fill
         className="object-cover -z-10"
-        data-ai-hint="fireworks celebration"
+        data-ai-hint="celebration party"
       />
       <div className="absolute inset-0 bg-black/60 -z-10" />
 
