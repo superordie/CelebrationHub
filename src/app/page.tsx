@@ -6,14 +6,16 @@ import { PartyPopper, ArrowRight } from 'lucide-react';
 export default function IntroPage() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center text-center px-4">
-      <Image
-        src="https://images.unsplash.com/photo-1517457373958-b7bdd4e87205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-        alt="People enjoying a celebration"
-        fill
-        className="object-cover -z-10"
-        data-ai-hint="celebration party"
-      />
-      <div className="absolute inset-0 bg-black/60 -z-10" />
+      <div className="absolute inset-0 -z-10">
+        <Image
+          src="https://images.unsplash.com/photo-1517457373958-b7bdd4e87205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
+          alt="People enjoying a celebration"
+          fill
+          className="object-cover"
+          data-ai-hint="celebration party"
+        />
+        <div className="absolute inset-0 bg-black/60" />
+      </div>
 
       {/* Content */}
       <div className="text-white">
