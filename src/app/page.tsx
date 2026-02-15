@@ -1,41 +1,33 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { PartyPopper, ArrowRight } from 'lucide-react';
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { AIPlannerClient } from "@/components/ai-planner-client";
 
 export default function IntroPage() {
-  return (
-    <div className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center text-center px-4">
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="https://images.unsplash.com/photo-1517457373958-b7bdd4e87205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-          alt="People enjoying a celebration"
-          fill
-          className="object-cover"
-          data-ai-hint="celebration party"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-      </div>
+  const heroImage = PlaceHolderImages.find(p => p.id === 'ai-planner-hero');
 
-      {/* Content */}
-      <div className="text-white">
-        <div className="mb-8">
-          <PartyPopper className="h-24 w-24 text-primary" />
-        </div>
-        <h1 className="font-headline text-5xl md:text-7xl font-bold">
-          Welcome to CelebrationHub
-        </h1>
-        <p className="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-white/80">
-          Your all-in-one platform for planning, managing, and collaborating on
-          events. From birthday parties to corporate gatherings, we've got you
-          covered.
-        </p>
-        <Button asChild size="lg" className="mt-10">
-          <Link href="/dashboard">
-            Get Started <ArrowRight className="ml-2 h-5 w-5" />
-          </Link>
-        </Button>
-      </div>
-    </div>
+  return (
+    <>
+      <section className="relative w-full border-b bg-secondary/50">
+         <div className="container mx-auto px-4 py-12 md:py-20 text-center">
+            <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
+                AI Party Idea Generator
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+                Stuck in a creative rut? Describe your event and let our AI brainstorm brilliant ideas for themes, activities, food, and decorations.
+            </p>
+         </div>
+         {heroImage && <Image 
+            src={heroImage.imageUrl} 
+            alt={heroImage.description} 
+            data-ai-hint={heroImage.imageHint}
+            fill
+            className="absolute inset-0 z-[-1] h-full w-full object-cover opacity-10"
+         />}
+      </section>
+
+      <section className="container mx-auto px-4 py-12">
+        <AIPlannerClient />
+      </section>
+    </>
   );
 }

@@ -25,6 +25,12 @@
       "imageHint": "wedding reception"
     },
     {
+      "id": "ai-planner-hero",
+      "description": "A team brainstorming with sticky notes on a glass wall.",
+      "imageUrl": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+      "imageHint": "team brainstorming"
+    },
+    {
       "id": "avatar-1",
       "description": "Avatar of a person.",
       "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzA5MzM1ODV8MA&ixlib=rb-4.1.0&q=80&w=1080",
