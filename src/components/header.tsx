@@ -7,7 +7,7 @@ export default function Header() {
     <header className="bg-card/80 backdrop-blur-lg border-b sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/dashboard" className="flex items-center gap-2">
             <PartyPopper className="h-8 w-8 text-primary" />
             <span className="font-headline text-2xl font-bold text-foreground">
               CelebrationHub

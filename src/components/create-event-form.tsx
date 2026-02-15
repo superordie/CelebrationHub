@@ -86,7 +86,7 @@ export function CreateEventForm() {
         description: 'Your event has been created successfully.',
       });
 
-      router.push('/');
+      router.push('/dashboard');
     } catch (error) {
       console.error('Failed to save event:', error);
       toast({
