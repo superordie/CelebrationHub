@@ -5,7 +5,7 @@ import { PartyPopper, ArrowRight } from 'lucide-react';
 
 export default function IntroPage() {
   return (
-    <div className="relative h-full flex flex-col items-center justify-center text-center px-4">
+    <div className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center text-center px-4">
       <Image
         src="https://images.unsplash.com/photo-1517457373958-b7bdd4e87205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
         alt="People enjoying a celebration"
