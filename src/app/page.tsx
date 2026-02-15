@@ -7,9 +7,9 @@ export default function IntroPage() {
   const bgImage = PlaceHolderImages.find((p) => p.id === 'event-4');
 
   return (
-    <div className="relative flex-1 flex flex-col">
+    <>
       {bgImage && (
-         <div className="absolute inset-0 z-[-1]">
+        <div className="fixed inset-0 z-[-1]">
           <Image
             src={bgImage.imageUrl}
             alt={bgImage.description}
@@ -20,7 +20,7 @@ export default function IntroPage() {
           <div className="absolute inset-0 bg-black/60" />
         </div>
       )}
-      <div className="flex-1 flex flex-col items-center justify-center text-center text-white px-4">
+      <div className="flex-1 flex flex-col items-center justify-center text-center text-white px-4 relative">
         <h1 className="font-headline text-5xl md:text-7xl font-bold tracking-tighter">
           Plan Your Perfect Event
         </h1>
@@ -31,6 +31,6 @@ export default function IntroPage() {
           <Link href="/dashboard">Get Started</Link>
         </Button>
       </div>
-    </div>
+    </>
   );
 }
