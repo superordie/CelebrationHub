@@ -34,6 +34,9 @@ import {
   Plus,
   PiggyBank,
   Trash2,
+  Edit,
+  Save,
+  X,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -60,6 +63,8 @@ export default function EventPage() {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [newGuestName, setNewGuestName] = useState('');
   const [newGuestEmail, setNewGuestEmail] = useState('');
+  const [editingGuestId, setEditingGuestId] = useState<string | null>(null);
+  const [editedGuestData, setEditedGuestData] = useState<{name: string; email: string} | null>(null);
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -104,6 +109,27 @@ export default function EventPage() {
   
   const handleRsvpChange = (guestId: string, rsvp: Guest['rsvp']) => {
     setGuests(guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest));
+  };
+
+  const handleEditClick = (guest: Guest) => {
+    setEditingGuestId(guest.id);
+    setEditedGuestData({ name: guest.name, email: guest.email });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingGuestId(null);
+    setEditedGuestData(null);
+  };
+
+  const handleSaveEdit = (guestId: string) => {
+    if (editedGuestData && editedGuestData.name.trim() && editedGuestData.email.trim()) {
+      setGuests(guests.map(guest => 
+        guest.id === guestId 
+          ? { ...guest, name: editedGuestData.name.trim(), email: editedGuestData.email.trim() } 
+          : guest
+      ));
+      handleCancelEdit();
+    }
   };
 
   if (event === undefined) {
@@ -223,16 +249,37 @@ export default function EventPage() {
                         <TableHead>Name</TableHead>
                         <TableHead>Email</TableHead>
                         <TableHead>RSVP</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
+                        <TableHead className="w-[100px] text-right">Action</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {guests.map((guest) => (
+                      {guests.map((guest) => {
+                        const isEditing = guest.id === editingGuestId;
+                        return (
                         <TableRow key={guest.id}>
                           <TableCell className="font-medium">
-                            {guest.name}
+                            {isEditing && editedGuestData ? (
+                                <Input 
+                                    value={editedGuestData.name}
+                                    onChange={(e) => editedGuestData && setEditedGuestData({ ...editedGuestData, name: e.target.value })}
+                                    placeholder="Guest Name"
+                                />
+                            ) : (
+                                guest.name
+                            )}
                           </TableCell>
-                          <TableCell>{guest.email}</TableCell>
+                          <TableCell>
+                            {isEditing && editedGuestData ? (
+                                <Input 
+                                    type="email"
+                                    value={editedGuestData.email}
+                                    onChange={(e) => editedGuestData && setEditedGuestData({ ...editedGuestData, email: e.target.value })}
+                                    placeholder="Guest Email"
+                                />
+                            ) : (
+                                guest.email
+                            )}
+                          </TableCell>
                           <TableCell>
                             <Select
                               value={guest.rsvp}
@@ -256,39 +303,55 @@ export default function EventPage() {
                             </Select>
                           </TableCell>
                           <TableCell className="text-right">
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8"
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>
-                                    Are you sure?
-                                  </AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    This will remove {guest.name} from the guest
-                                    list. This action cannot be undone.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction
-                                    onClick={() => handleDeleteGuest(guest.id)}
-                                  >
-                                    Delete
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
+                            {isEditing ? (
+                                <div className="flex justify-end gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSaveEdit(guest.id)}>
+                                        <Save className="h-4 w-4 text-primary" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCancelEdit}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="flex justify-end gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditClick(guest)}>
+                                        <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <AlertDialog>
+                                      <AlertDialogTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-8 w-8"
+                                        >
+                                          <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                      </AlertDialogTrigger>
+                                      <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                          <AlertDialogTitle>
+                                            Are you sure?
+                                          </AlertDialogTitle>
+                                          <AlertDialogDescription>
+                                            This will remove {guest.name} from the guest
+                                            list. This action cannot be undone.
+                                          </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                          <AlertDialogAction
+                                            onClick={() => handleDeleteGuest(guest.id)}
+                                          >
+                                            Delete
+                                          </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                      </AlertDialogContent>
+                                    </AlertDialog>
+                                </div>
+                            )}
                           </TableCell>
                         </TableRow>
-                      ))}
+                      )})}
                     </TableBody>
                   </Table>
                   <Separator className="my-6" />
