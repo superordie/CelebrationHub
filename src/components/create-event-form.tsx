@@ -37,6 +37,38 @@ const formSchema = z.object({
   description: z.string().min(10, 'Please provide a short description.'),
 });
 
+function getEventImageUrl(eventName: string): string {
+    const eventImages = PlaceHolderImages.filter(p => p.id.startsWith('event-'));
+    const defaultImage = eventImages.find(p => p.id === 'event-1');
+
+    if (!eventImages.length) {
+        // Fallback to a generic placeholder if no event images are found
+        return defaultImage?.imageUrl || 'https://placehold.co/600x400';
+    }
+
+    const name = eventName.toLowerCase();
+    const keywords: {key: string, imageId: string}[] = [
+        { key: 'birthday', imageId: 'event-1' },
+        { key: 'bbq', imageId: 'event-2' },
+        { key: 'barbecue', imageId: 'event-2' },
+        { key: 'corporate', imageId: 'event-3' },
+        { key: 'conference', imageId: 'event-3' },
+        { key: 'launch', imageId: 'event-3' },
+        { key: 'wedding', imageId: 'event-4' },
+    ];
+
+    for (const item of keywords) {
+        if (name.includes(item.key)) {
+            const image = eventImages.find(p => p.id === item.imageId);
+            if (image) return image.imageUrl;
+        }
+    }
+
+    // Fallback to a random image from the event images if no keyword matches
+    const randomIndex = Math.floor(Math.random() * eventImages.length);
+    return eventImages[randomIndex]?.imageUrl || defaultImage!.imageUrl;
+}
+
 export function CreateEventForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -64,10 +96,6 @@ export function CreateEventForm() {
       const storedEvents = localStorage.getItem('events');
       const events: Event[] = storedEvents ? JSON.parse(storedEvents) : [];
 
-      const defaultImageUrl = PlaceHolderImages.find(
-        (p) => p.id === 'event-1'
-      )?.imageUrl;
-
       const newEvent: Event = {
         id: new Date().getTime().toString(),
         name: values.name,
@@ -75,7 +103,7 @@ export function CreateEventForm() {
         time: values.time,
         location: values.location,
         description: values.description,
-        imageUrl: defaultImageUrl!,
+        imageUrl: getEventImageUrl(values.name),
       };
 
       const updatedEvents = [newEvent, ...events];
