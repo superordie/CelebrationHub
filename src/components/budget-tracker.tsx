@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Save } from 'lucide-react';
 
 interface BudgetItem {
   id: string;
@@ -27,9 +27,16 @@ export function BudgetTracker() {
   const [totalBudget, setTotalBudget] = useState(5000);
   const [newItemName, setNewItemName] = useState('');
   const [newItemAmount, setNewItemAmount] = useState('');
+  
+  const [editableBudget, setEditableBudget] = useState(totalBudget.toString());
+
+  useEffect(() => {
+    setEditableBudget(totalBudget.toString());
+  }, [totalBudget]);
+
 
   const totalSpent = items.reduce((sum, item) => sum + item.amount, 0);
-  const budgetProgress = (totalSpent / totalBudget) * 100;
+  const budgetProgress = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
   const remainingBudget = totalBudget - totalSpent;
 
   const handleAddItem = (e: React.FormEvent) => {
@@ -48,6 +55,14 @@ export function BudgetTracker() {
 
   const handleDeleteItem = (itemId: string) => {
     setItems(items.filter(item => item.id !== itemId));
+  };
+  
+  const handleUpdateBudget = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newBudgetValue = parseFloat(editableBudget);
+    if (!isNaN(newBudgetValue) && newBudgetValue >= 0) {
+      setTotalBudget(newBudgetValue);
+    }
   };
 
   return (
@@ -85,6 +100,25 @@ export function BudgetTracker() {
         <Label htmlFor="budget-progress">Budget Usage</Label>
         <Progress id="budget-progress" value={budgetProgress} className="w-full mt-2" />
         <p className="text-sm text-muted-foreground mt-1">{budgetProgress.toFixed(0)}% used</p>
+      </div>
+
+      <Separator />
+      
+      <div>
+        <h3 className="text-lg font-medium mb-4">Edit Budget</h3>
+        <form onSubmit={handleUpdateBudget} className="flex items-center gap-2">
+            <Input
+                type="number"
+                value={editableBudget}
+                onChange={(e) => setEditableBudget(e.target.value)}
+                placeholder="Total Budget Amount"
+                min="0"
+            />
+            <Button type="submit">
+                <Save className="mr-2 h-4 w-4" />
+                Update Budget
+            </Button>
+        </form>
       </div>
 
       <Separator />
