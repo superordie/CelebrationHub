@@ -33,11 +33,13 @@ import {
   MessageSquare,
   ClipboardCheck,
   Plus,
+  PiggyBank,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { BudgetTracker } from '@/components/budget-tracker';
 
 function getBadgeVariant(status: Guest['rsvp']) {
   switch (status) {
@@ -182,7 +184,7 @@ export default function EventPage() {
 
         <div className="lg:col-span-2">
           <Tabs defaultValue="guests" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+            <TabsList className="grid w-full grid-cols-4 bg-muted/50">
               <TabsTrigger value="guests">
                 <Users className="mr-2 h-4 w-4" />
                 Guests ({guests.length})
@@ -194,6 +196,10 @@ export default function EventPage() {
               <TabsTrigger value="tasks">
                 <ClipboardCheck className="mr-2 h-4 w-4" />
                 Tasks
+              </TabsTrigger>
+              <TabsTrigger value="budget">
+                <PiggyBank className="mr-2 h-4 w-4" />
+                Budget
               </TabsTrigger>
             </TabsList>
 
@@ -272,6 +278,17 @@ export default function EventPage() {
                 </CardHeader>
                 <CardContent>
                   <TaskList initialTasks={tasks} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="budget">
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Budget Tracker</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <BudgetTracker />
                 </CardContent>
               </Card>
             </TabsContent>
