@@ -20,7 +20,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import { ChatWindow } from '@/components/chat-window';
 import { TaskList } from '@/components/task-list';
 import { Button } from '@/components/ui/button';
@@ -52,19 +51,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-
-function getBadgeVariant(status: Guest['rsvp']) {
-  switch (status) {
-    case 'Attending':
-      return 'default';
-    case 'Declined':
-      return 'destructive';
-    case 'Pending':
-      return 'secondary';
-    default:
-      return 'outline';
-  }
-}
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export default function EventPage() {
   const params = useParams<{ id: string }>();
@@ -112,6 +100,10 @@ export default function EventPage() {
 
   const handleDeleteGuest = (guestId: string) => {
     setGuests(guests.filter((guest) => guest.id !== guestId));
+  };
+  
+  const handleRsvpChange = (guestId: string, rsvp: Guest['rsvp']) => {
+    setGuests(guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest));
   };
 
   if (event === undefined) {
@@ -242,9 +234,26 @@ export default function EventPage() {
                           </TableCell>
                           <TableCell>{guest.email}</TableCell>
                           <TableCell>
-                            <Badge variant={getBadgeVariant(guest.rsvp)}>
-                              {guest.rsvp}
-                            </Badge>
+                            <Select
+                              value={guest.rsvp}
+                              onValueChange={(value) => handleRsvpChange(guest.id, value as Guest['rsvp'])}
+                            >
+                              <SelectTrigger className={cn(
+                                'w-[110px] h-auto items-center rounded-full border-0 px-2.5 py-0.5 text-xs font-semibold transition-colors focus:ring-0 focus:ring-offset-0',
+                                {
+                                  'bg-primary text-primary-foreground hover:bg-primary/80': guest.rsvp === 'Attending',
+                                  'bg-destructive text-destructive-foreground hover:bg-destructive/80': guest.rsvp === 'Declined',
+                                  'bg-secondary text-secondary-foreground hover:bg-secondary/80': guest.rsvp === 'Pending',
+                                }
+                              )}>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Attending">Attending</SelectItem>
+                                <SelectItem value="Pending">Pending</SelectItem>
+                                <SelectItem value="Declined">Declined</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell className="text-right">
                             <AlertDialog>
