@@ -69,24 +69,41 @@ export default function EventPage() {
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
     if (storedEvents) {
-      const allEvents: any[] = JSON.parse(storedEvents);
-      let currentEvent = allEvents.find((e) => e.id === params.id);
-      if (currentEvent && currentEvent.imageId && !currentEvent.imageUrl) {
-        const placeholder = PlaceHolderImages.find(
-          (p) => p.id === currentEvent.imageId
-        );
-        currentEvent = {
-          ...currentEvent,
-          imageUrl: placeholder?.imageUrl || '',
-          imageId: undefined,
-        };
+      const allEvents: Event[] = JSON.parse(storedEvents);
+      const currentEvent = allEvents.find((e) => e.id === params.id);
+      if (currentEvent) {
+        let eventToSet = { ...currentEvent };
+        if ((eventToSet as any).imageId && !eventToSet.imageUrl) {
+          const placeholder = PlaceHolderImages.find(
+            (p) => p.id === (eventToSet as any).imageId
+          );
+          eventToSet.imageUrl = placeholder?.imageUrl || '';
+          delete (eventToSet as any).imageId;
+        }
+        setEvent(eventToSet);
+        setGuests(eventToSet.guests || guestsByEvent[params.id] || []);
+      } else {
+        setEvent(null);
+        setGuests([]);
       }
-      setEvent(currentEvent || null);
     } else {
       setEvent(null);
+      setGuests([]);
     }
-    setGuests(guestsByEvent[params.id] || []);
   }, [params.id]);
+
+  const updateGuestsInStorage = (updatedGuests: Guest[]) => {
+    const storedEvents = localStorage.getItem('events');
+    if (storedEvents && event) {
+      const allEvents: Event[] = JSON.parse(storedEvents);
+      const eventIndex = allEvents.findIndex(e => e.id === event.id);
+      if (eventIndex !== -1) {
+        allEvents[eventIndex] = { ...allEvents[eventIndex], guests: updatedGuests };
+        localStorage.setItem('events', JSON.stringify(allEvents));
+        setEvent(allEvents[eventIndex]);
+      }
+    }
+  };
 
   const handleAddGuest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,18 +114,24 @@ export default function EventPage() {
         email: newGuestEmail.trim(),
         rsvp: 'Pending',
       };
-      setGuests([newGuest, ...guests]);
+      const updatedGuests = [newGuest, ...guests];
+      setGuests(updatedGuests);
+      updateGuestsInStorage(updatedGuests);
       setNewGuestName('');
       setNewGuestEmail('');
     }
   };
 
   const handleDeleteGuest = (guestId: string) => {
-    setGuests(guests.filter((guest) => guest.id !== guestId));
+    const updatedGuests = guests.filter((guest) => guest.id !== guestId);
+    setGuests(updatedGuests);
+    updateGuestsInStorage(updatedGuests);
   };
   
   const handleRsvpChange = (guestId: string, rsvp: Guest['rsvp']) => {
-    setGuests(guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest));
+    const updatedGuests = guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest);
+    setGuests(updatedGuests);
+    updateGuestsInStorage(updatedGuests);
   };
 
   const handleEditClick = (guest: Guest) => {
@@ -123,11 +146,13 @@ export default function EventPage() {
 
   const handleSaveEdit = (guestId: string) => {
     if (editedGuestData && editedGuestData.name.trim() && editedGuestData.email.trim()) {
-      setGuests(guests.map(guest => 
+      const updatedGuests = guests.map(guest => 
         guest.id === guestId 
           ? { ...guest, name: editedGuestData.name.trim(), email: editedGuestData.email.trim() } 
           : guest
-      ));
+      );
+      setGuests(updatedGuests);
+      updateGuestsInStorage(updatedGuests);
       handleCancelEdit();
     }
   };

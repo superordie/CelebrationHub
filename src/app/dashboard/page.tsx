@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { EventCard } from '@/components/event-card';
-import { initialEvents } from '@/lib/data';
+import { initialEvents, guestsByEvent } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { Calendar, PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -21,17 +21,26 @@ export default function DashboardPage() {
       let allEvents: any[] = JSON.parse(storedEvents);
       // Simple migration for old data structure
       const migratedEvents = allEvents.map((e: any) => {
-        if (e.imageId && !e.imageUrl) {
-          const placeholder = PlaceHolderImages.find((p) => p.id === e.imageId);
-          return { ...e, imageUrl: placeholder?.imageUrl || '', imageId: undefined };
+        let event = { ...e };
+        if (event.imageId && !event.imageUrl) {
+          const placeholder = PlaceHolderImages.find((p) => p.id === event.imageId);
+          event.imageUrl = placeholder?.imageUrl || '';
+          delete event.imageId;
         }
-        return e;
+        if (!event.guests) {
+          event.guests = guestsByEvent[event.id] || [];
+        }
+        return event;
       });
       setEvents(migratedEvents as Event[]);
       localStorage.setItem('events', JSON.stringify(migratedEvents));
     } else {
-      localStorage.setItem('events', JSON.stringify(initialEvents));
-      setEvents(initialEvents);
+      const eventsWithGuests = initialEvents.map(event => ({
+        ...event,
+        guests: guestsByEvent[event.id] || []
+      }));
+      localStorage.setItem('events', JSON.stringify(eventsWithGuests));
+      setEvents(eventsWithGuests);
     }
   }, []);
 

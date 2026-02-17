@@ -104,6 +104,7 @@ export function CreateEventForm() {
         location: values.location,
         description: values.description,
         imageUrl: getEventImageUrl(values.name),
+        guests: [],
       };
 
       const updatedEvents = [newEvent, ...events];

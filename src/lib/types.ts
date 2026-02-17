@@ -6,6 +6,7 @@ export interface Event {
   location: string;
   description: string;
   imageUrl: string;
+  guests?: Guest[];
 }
 
 export interface Guest {
