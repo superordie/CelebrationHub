@@ -34,12 +34,24 @@ import {
   ClipboardCheck,
   Plus,
   PiggyBank,
+  Trash2,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { BudgetTracker } from '@/components/budget-tracker';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 function getBadgeVariant(status: Guest['rsvp']) {
   switch (status) {
@@ -96,6 +108,10 @@ export default function EventPage() {
       setNewGuestName('');
       setNewGuestEmail('');
     }
+  };
+
+  const handleDeleteGuest = (guestId: string) => {
+    setGuests(guests.filter((guest) => guest.id !== guestId));
   };
 
   if (event === undefined) {
@@ -214,7 +230,8 @@ export default function EventPage() {
                       <TableRow>
                         <TableHead>Name</TableHead>
                         <TableHead>Email</TableHead>
-                        <TableHead className="text-right">RSVP</TableHead>
+                        <TableHead>RSVP</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -224,10 +241,42 @@ export default function EventPage() {
                             {guest.name}
                           </TableCell>
                           <TableCell>{guest.email}</TableCell>
-                          <TableCell className="text-right">
+                          <TableCell>
                             <Badge variant={getBadgeVariant(guest.rsvp)}>
                               {guest.rsvp}
                             </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    Are you sure?
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will remove {guest.name} from the guest
+                                    list. This action cannot be undone.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDeleteGuest(guest.id)}
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                           </TableCell>
                         </TableRow>
                       ))}
