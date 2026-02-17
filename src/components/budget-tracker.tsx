@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Trash2, Save } from 'lucide-react';
+import { Plus, Trash2, Save, Edit, X } from 'lucide-react';
 
 interface BudgetItem {
   id: string;
@@ -29,6 +29,8 @@ export function BudgetTracker() {
   const [newItemAmount, setNewItemAmount] = useState('');
   
   const [editableBudget, setEditableBudget] = useState(totalBudget.toString());
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editedItem, setEditedItem] = useState<{name: string, amount: string} | null>(null);
 
   useEffect(() => {
     setEditableBudget(totalBudget.toString());
@@ -42,14 +44,17 @@ export function BudgetTracker() {
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (newItemName.trim() && newItemAmount) {
-      const newItem: BudgetItem = {
-        id: `b${new Date().getTime()}`,
-        name: newItemName.trim(),
-        amount: parseFloat(newItemAmount),
-      };
-      setItems([...items, newItem]);
-      setNewItemName('');
-      setNewItemAmount('');
+      const newAmount = parseFloat(newItemAmount);
+      if (!isNaN(newAmount) && newAmount >= 0) {
+        const newItem: BudgetItem = {
+          id: `b${new Date().getTime()}`,
+          name: newItemName.trim(),
+          amount: newAmount,
+        };
+        setItems([...items, newItem]);
+        setNewItemName('');
+        setNewItemAmount('');
+      }
     }
   };
 
@@ -64,6 +69,31 @@ export function BudgetTracker() {
       setTotalBudget(newBudgetValue);
     }
   };
+
+  const handleEditClick = (item: BudgetItem) => {
+    setEditingItemId(item.id);
+    setEditedItem({ name: item.name, amount: item.amount.toString() });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingItemId(null);
+    setEditedItem(null);
+  };
+
+  const handleSaveEdit = (itemId: string) => {
+    if (editedItem && editedItem.name.trim() && editedItem.amount) {
+      const newAmount = parseFloat(editedItem.amount);
+      if (!isNaN(newAmount) && newAmount >= 0) {
+        setItems(items.map(item => 
+          item.id === itemId 
+            ? { ...item, name: editedItem.name.trim(), amount: newAmount } 
+            : item
+        ));
+        handleCancelEdit();
+      }
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -131,21 +161,63 @@ export function BudgetTracker() {
                 <TableRow>
                   <TableHead>Item</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-[50px] text-right">Action</TableHead>
+                  <TableHead className="w-[100px] text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {items.map(item => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell className="text-right">${item.amount.toLocaleString()}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDeleteItem(item.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {items.map(item => {
+                  const isEditing = item.id === editingItemId;
+                  return (
+                    <TableRow key={item.id}>
+                        <TableCell className="font-medium">
+                            {isEditing && editedItem ? (
+                                <Input
+                                    value={editedItem.name}
+                                    onChange={(e) => setEditedItem({ ...editedItem, name: e.target.value })}
+                                    placeholder="Expense Name"
+                                />
+                            ) : (
+                                item.name
+                            )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                            {isEditing && editedItem ? (
+                                <Input
+                                    type="number"
+                                    value={editedItem.amount}
+                                    onChange={(e) => setEditedItem({ ...editedItem, amount: e.target.value })}
+                                    placeholder="Amount"
+                                    min="0"
+                                    className="w-28 ml-auto text-right"
+                                />
+                            ) : (
+                                `$${item.amount.toLocaleString()}`
+                            )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                            {isEditing ? (
+                                <div className="flex justify-end gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSaveEdit(item.id)}>
+                                        <Save className="h-4 w-4 text-primary" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCancelEdit}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="flex justify-end gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditClick(item)}>
+                                        <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDeleteItem(item.id)}>
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                </div>
+                            )}
+                        </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </Table>
         </div>
