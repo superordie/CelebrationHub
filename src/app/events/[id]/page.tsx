@@ -32,9 +32,12 @@ import {
   Users,
   MessageSquare,
   ClipboardCheck,
+  Plus,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
 
 function getBadgeVariant(status: Guest['rsvp']) {
   switch (status) {
@@ -52,6 +55,9 @@ function getBadgeVariant(status: Guest['rsvp']) {
 export default function EventPage() {
   const params = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null | undefined>(undefined);
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [newGuestName, setNewGuestName] = useState('');
+  const [newGuestEmail, setNewGuestEmail] = useState('');
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -72,7 +78,23 @@ export default function EventPage() {
     } else {
       setEvent(null);
     }
+    setGuests(guestsByEvent[params.id] || []);
   }, [params.id]);
+
+  const handleAddGuest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newGuestName.trim() && newGuestEmail.trim()) {
+      const newGuest: Guest = {
+        id: `g${new Date().getTime()}`,
+        name: newGuestName.trim(),
+        email: newGuestEmail.trim(),
+        rsvp: 'Pending',
+      };
+      setGuests([newGuest, ...guests]);
+      setNewGuestName('');
+      setNewGuestEmail('');
+    }
+  };
 
   if (event === undefined) {
     return (
@@ -95,7 +117,6 @@ export default function EventPage() {
     notFound();
   }
 
-  const guests = guestsByEvent[params.id] || [];
   const messages = messagesByEvent[params.id] || [];
   const tasks = tasksByEvent[params.id] || [];
 
@@ -206,6 +227,29 @@ export default function EventPage() {
                       ))}
                     </TableBody>
                   </Table>
+                  <Separator className="my-6" />
+                  <div>
+                    <h3 className="text-lg font-medium mb-4">Add a Guest</h3>
+                    <form onSubmit={handleAddGuest} className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <Input
+                            value={newGuestName}
+                            onChange={(e) => setNewGuestName(e.target.value)}
+                            placeholder="Guest Name"
+                        />
+                        <Input
+                            type="email"
+                            value={newGuestEmail}
+                            onChange={(e) => setNewGuestEmail(e.target.value)}
+                            placeholder="Guest Email"
+                        />
+                      </div>
+                      <Button type="submit" className="w-full sm:w-auto" disabled={!newGuestName.trim() || !newGuestEmail.trim()}>
+                          <Plus className="mr-2 h-4 w-4" />
+                          Add Guest
+                      </Button>
+                    </form>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
