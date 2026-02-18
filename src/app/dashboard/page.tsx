@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { EventCard } from '@/components/event-card';
-import { initialEvents, guestsByEvent } from '@/lib/data';
+import { initialEvents, guestsByEvent, tasksByEvent } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { Calendar, PlusCircle, LayoutGrid, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -25,7 +25,7 @@ export default function DashboardPage() {
     const storedEvents = localStorage.getItem('events');
     if (storedEvents) {
       let allEvents: any[] = JSON.parse(storedEvents);
-      // Simple migration for old data structure
+      // Migration to ensure all required fields are present
       const migratedEvents = allEvents.map((e: any) => {
         let event = { ...e };
         if (event.imageId && !event.imageUrl) {
@@ -36,17 +36,25 @@ export default function DashboardPage() {
         if (!event.guests) {
           event.guests = guestsByEvent[event.id] || [];
         }
+        if (!event.tasks) {
+          event.tasks = tasksByEvent[event.id] || [];
+        }
+        if (!event.budget) {
+          event.budget = { total: 5000, items: [] };
+        }
         return event;
       });
       setEvents(migratedEvents as Event[]);
       localStorage.setItem('events', JSON.stringify(migratedEvents));
     } else {
-      const eventsWithGuests = initialEvents.map(event => ({
+      const initialSeed = initialEvents.map(event => ({
         ...event,
-        guests: guestsByEvent[event.id] || []
+        guests: guestsByEvent[event.id] || [],
+        tasks: tasksByEvent[event.id] || [],
+        budget: { total: 5000, items: [] }
       }));
-      localStorage.setItem('events', JSON.stringify(eventsWithGuests));
-      setEvents(eventsWithGuests);
+      localStorage.setItem('events', JSON.stringify(initialSeed));
+      setEvents(initialSeed);
     }
   }, []);
 
@@ -60,7 +68,6 @@ export default function DashboardPage() {
     });
   };
 
-  // Avoid hydration issues by waiting for mount to calculate dates
   const today = isMounted ? new Date() : new Date(0);
   today.setHours(0, 0, 0, 0);
 
@@ -169,7 +176,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Mobile Floating Action Button */}
       <Button asChild className="md:hidden fixed bottom-6 right-6 shadow-2xl rounded-full h-14 w-14 p-0">
         <Link href="/create-event">
           <PlusCircle className="h-6 w-6" />

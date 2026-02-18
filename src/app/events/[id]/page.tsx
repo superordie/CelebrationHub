@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -61,9 +62,6 @@ import { cn } from '@/lib/utils';
 export default function EventPage() {
   const params = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null | undefined>(undefined);
-  const [guests, setGuests] = useState<Guest[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [budget, setBudget] = useState<{total: number, items: BudgetItem[]}>({ total: 5000, items: [] });
   
   const [newGuestName, setNewGuestName] = useState('');
   const [newGuestEmail, setNewGuestEmail] = useState('');
@@ -73,7 +71,6 @@ export default function EventPage() {
   useEffect(() => {
     let storedEvents = localStorage.getItem('events');
     
-    // Seed localStorage if it doesn't exist yet
     if (!storedEvents) {
       const eventsWithGuests = initialEvents.map(e => ({
         ...e,
@@ -91,7 +88,11 @@ export default function EventPage() {
       
       if (currentEvent) {
         let eventToSet = { ...currentEvent };
-        // Handle potential legacy image data
+        // Handle migration for missing fields
+        if (!eventToSet.guests) eventToSet.guests = guestsByEvent[params.id] || [];
+        if (!eventToSet.tasks) eventToSet.tasks = tasksByEvent[params.id] || [];
+        if (!eventToSet.budget) eventToSet.budget = { total: 5000, items: [] };
+
         if ((eventToSet as any).imageId && !eventToSet.imageUrl) {
           const placeholder = PlaceHolderImages.find(
             (p) => p.id === (eventToSet as any).imageId
@@ -100,14 +101,8 @@ export default function EventPage() {
           delete (eventToSet as any).imageId;
         }
         setEvent(eventToSet);
-        setGuests(eventToSet.guests || guestsByEvent[params.id] || []);
-        setTasks(eventToSet.tasks || tasksByEvent[params.id] || []);
-        setBudget(eventToSet.budget || { total: 5000, items: [] });
       } else {
         setEvent(null);
-        setGuests([]);
-        setTasks([]);
-        setBudget({ total: 5000, items: [] });
       }
     }
   }, [params.id]);
@@ -118,24 +113,24 @@ export default function EventPage() {
       const allEvents: Event[] = JSON.parse(storedEvents);
       const eventIndex = allEvents.findIndex(e => e.id === event.id);
       if (eventIndex !== -1) {
-        allEvents[eventIndex] = { ...allEvents[eventIndex], ...updates };
+        const updatedEvent = { ...allEvents[eventIndex], ...updates };
+        allEvents[eventIndex] = updatedEvent;
         localStorage.setItem('events', JSON.stringify(allEvents));
-        setEvent({ ...allEvents[eventIndex] });
+        setEvent(updatedEvent);
       }
     }
   };
 
   const handleAddGuest = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newGuestName.trim() && newGuestEmail.trim()) {
+    if (newGuestName.trim() && newGuestEmail.trim() && event) {
       const newGuest: Guest = {
         id: `g${new Date().getTime()}`,
         name: newGuestName.trim(),
         email: newGuestEmail.trim(),
         rsvp: 'Pending',
       };
-      const updatedGuests = [newGuest, ...guests];
-      setGuests(updatedGuests);
+      const updatedGuests = [newGuest, ...(event.guests || [])];
       updateEventInStorage({ guests: updatedGuests });
       setNewGuestName('');
       setNewGuestEmail('');
@@ -143,15 +138,17 @@ export default function EventPage() {
   };
 
   const handleDeleteGuest = (guestId: string) => {
-    const updatedGuests = guests.filter((guest) => guest.id !== guestId);
-    setGuests(updatedGuests);
-    updateEventInStorage({ guests: updatedGuests });
+    if (event) {
+      const updatedGuests = (event.guests || []).filter((guest) => guest.id !== guestId);
+      updateEventInStorage({ guests: updatedGuests });
+    }
   };
   
   const handleRsvpChange = (guestId: string, rsvp: Guest['rsvp']) => {
-    const updatedGuests = guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest);
-    setGuests(updatedGuests);
-    updateEventInStorage({ guests: updatedGuests });
+    if (event) {
+      const updatedGuests = (event.guests || []).map(guest => guest.id === guestId ? { ...guest, rsvp } : guest);
+      updateEventInStorage({ guests: updatedGuests });
+    }
   };
 
   const handleEditClick = (guest: Guest) => {
@@ -165,27 +162,23 @@ export default function EventPage() {
   };
 
   const handleSaveEdit = (guestId: string) => {
-    if (editedGuestData && editedGuestData.name.trim() && editedGuestData.email.trim()) {
-      const updatedGuests = guests.map(guest => 
+    if (editedGuestData && editedGuestData.name.trim() && editedGuestData.email.trim() && event) {
+      const updatedGuests = (event.guests || []).map(guest => 
         guest.id === guestId 
           ? { ...guest, name: editedGuestData.name.trim(), email: editedGuestData.email.trim() } 
           : guest
       );
-      setGuests(updatedGuests);
       updateEventInStorage({ guests: updatedGuests });
       handleCancelEdit();
     }
   };
 
   const handleTasksChange = (updatedTasks: Task[]) => {
-    setTasks(updatedTasks);
     updateEventInStorage({ tasks: updatedTasks });
   };
 
   const handleBudgetUpdate = (total: number, items: BudgetItem[]) => {
-    const updatedBudget = { total, items };
-    setBudget(updatedBudget);
-    updateEventInStorage({ budget: updatedBudget });
+    updateEventInStorage({ budget: { total, items } });
   };
 
   if (event === undefined) {
@@ -210,6 +203,9 @@ export default function EventPage() {
   }
 
   const messages = messagesByEvent[params.id] || [];
+  const guests = event.guests || [];
+  const tasks = event.tasks || [];
+  const budget = event.budget || { total: 5000, items: [] };
 
   return (
     <div className="container mx-auto px-4 py-8">
