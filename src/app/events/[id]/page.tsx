@@ -70,40 +70,61 @@ export default function EventPage() {
 
   useEffect(() => {
     let storedEvents = localStorage.getItem('events');
+    let allEvents: Event[] = [];
     
     if (!storedEvents) {
-      const eventsWithGuests = initialEvents.map(e => ({
+      allEvents = initialEvents.map(e => ({
         ...e,
         guests: guestsByEvent[e.id] || [],
         tasks: tasksByEvent[e.id] || [],
         budget: { total: 5000, items: [] }
       }));
-      localStorage.setItem('events', JSON.stringify(eventsWithGuests));
-      storedEvents = JSON.stringify(eventsWithGuests);
+      localStorage.setItem('events', JSON.stringify(allEvents));
+    } else {
+      allEvents = JSON.parse(storedEvents);
     }
 
-    if (storedEvents) {
-      const allEvents: Event[] = JSON.parse(storedEvents);
-      const currentEvent = allEvents.find((e) => e.id === params.id);
-      
-      if (currentEvent) {
-        let eventToSet = { ...currentEvent };
-        // Handle migration for missing fields
-        if (!eventToSet.guests) eventToSet.guests = guestsByEvent[params.id] || [];
-        if (!eventToSet.tasks) eventToSet.tasks = tasksByEvent[params.id] || [];
-        if (!eventToSet.budget) eventToSet.budget = { total: 5000, items: [] };
+    const currentEvent = allEvents.find((e) => e.id === params.id);
+    
+    if (currentEvent) {
+      let eventToSet = { ...currentEvent };
+      let needsMigration = false;
 
-        if ((eventToSet as any).imageId && !eventToSet.imageUrl) {
-          const placeholder = PlaceHolderImages.find(
-            (p) => p.id === (eventToSet as any).imageId
-          );
-          eventToSet.imageUrl = placeholder?.imageUrl || '';
-          delete (eventToSet as any).imageId;
-        }
-        setEvent(eventToSet);
-      } else {
-        setEvent(null);
+      // Handle migration for missing fields
+      if (!eventToSet.guests) {
+        eventToSet.guests = guestsByEvent[params.id] || [];
+        needsMigration = true;
       }
+      if (!eventToSet.tasks) {
+        eventToSet.tasks = tasksByEvent[params.id] || [];
+        needsMigration = true;
+      }
+      if (!eventToSet.budget) {
+        eventToSet.budget = { total: 5000, items: [] };
+        needsMigration = true;
+      }
+
+      if ((eventToSet as any).imageId && !eventToSet.imageUrl) {
+        const placeholder = PlaceHolderImages.find(
+          (p) => p.id === (eventToSet as any).imageId
+        );
+        eventToSet.imageUrl = placeholder?.imageUrl || '';
+        delete (eventToSet as any).imageId;
+        needsMigration = true;
+      }
+
+      // If we added default data (guests, tasks, budget), save it back to storage
+      if (needsMigration) {
+        const eventIndex = allEvents.findIndex(e => e.id === params.id);
+        if (eventIndex !== -1) {
+          allEvents[eventIndex] = eventToSet;
+          localStorage.setItem('events', JSON.stringify(allEvents));
+        }
+      }
+
+      setEvent(eventToSet);
+    } else {
+      setEvent(null);
     }
   }, [params.id]);
 
@@ -113,7 +134,8 @@ export default function EventPage() {
       const allEvents: Event[] = JSON.parse(storedEvents);
       const eventIndex = allEvents.findIndex(e => e.id === event.id);
       if (eventIndex !== -1) {
-        const updatedEvent = { ...allEvents[eventIndex], ...updates };
+        // ALWAYS merge with the current state 'event' to ensure we don't lose migrated data
+        const updatedEvent = { ...event, ...updates };
         allEvents[eventIndex] = updatedEvent;
         localStorage.setItem('events', JSON.stringify(allEvents));
         setEvent(updatedEvent);
