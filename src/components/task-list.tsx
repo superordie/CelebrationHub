@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Task } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,33 +11,45 @@ import { Separator } from './ui/separator';
 
 interface TaskListProps {
   initialTasks: Task[];
+  onTasksChange?: (tasks: Task[]) => void;
 }
 
-export function TaskList({ initialTasks }: TaskListProps) {
+export function TaskList({ initialTasks, onTasksChange }: TaskListProps) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [newTask, setNewTask] = useState('');
+
+  // Update internal state if initialTasks changes (e.g. on mount)
+  useEffect(() => {
+    setTasks(initialTasks);
+  }, [initialTasks]);
 
   const handleAddTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (newTask.trim()) {
       const task: Task = {
-        id: `t${tasks.length + 10}`,
+        id: `t${new Date().getTime()}`,
         text: newTask.trim(),
         completed: false,
       };
-      setTasks([task, ...tasks]);
+      const updatedTasks = [task, ...tasks];
+      setTasks(updatedTasks);
+      onTasksChange?.(updatedTasks);
       setNewTask('');
     }
   };
   
   const toggleTask = (taskId: string) => {
-    setTasks(tasks.map(task => 
+    const updatedTasks = tasks.map(task => 
       task.id === taskId ? { ...task, completed: !task.completed } : task
-    ));
+    );
+    setTasks(updatedTasks);
+    onTasksChange?.(updatedTasks);
   };
 
   const deleteTask = (taskId: string) => {
-    setTasks(tasks.filter(task => task.id !== taskId));
+    const updatedTasks = tasks.filter(task => task.id !== taskId);
+    setTasks(updatedTasks);
+    onTasksChange?.(updatedTasks);
   };
 
   const completedCount = tasks.filter(t => t.completed).length;

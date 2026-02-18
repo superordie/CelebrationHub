@@ -10,7 +10,7 @@ import {
   messagesByEvent,
   tasksByEvent,
 } from '@/lib/data';
-import type { Event, Guest } from '@/lib/types';
+import type { Event, Guest, Task, BudgetItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -62,6 +62,9 @@ export default function EventPage() {
   const params = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null | undefined>(undefined);
   const [guests, setGuests] = useState<Guest[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [budget, setBudget] = useState<{total: number, items: BudgetItem[]}>({ total: 5000, items: [] });
+  
   const [newGuestName, setNewGuestName] = useState('');
   const [newGuestEmail, setNewGuestEmail] = useState('');
   const [editingGuestId, setEditingGuestId] = useState<string | null>(null);
@@ -74,7 +77,9 @@ export default function EventPage() {
     if (!storedEvents) {
       const eventsWithGuests = initialEvents.map(e => ({
         ...e,
-        guests: guestsByEvent[e.id] || []
+        guests: guestsByEvent[e.id] || [],
+        tasks: tasksByEvent[e.id] || [],
+        budget: { total: 5000, items: [] }
       }));
       localStorage.setItem('events', JSON.stringify(eventsWithGuests));
       storedEvents = JSON.stringify(eventsWithGuests);
@@ -96,20 +101,24 @@ export default function EventPage() {
         }
         setEvent(eventToSet);
         setGuests(eventToSet.guests || guestsByEvent[params.id] || []);
+        setTasks(eventToSet.tasks || tasksByEvent[params.id] || []);
+        setBudget(eventToSet.budget || { total: 5000, items: [] });
       } else {
         setEvent(null);
         setGuests([]);
+        setTasks([]);
+        setBudget({ total: 5000, items: [] });
       }
     }
   }, [params.id]);
 
-  const updateGuestsInStorage = (updatedGuests: Guest[]) => {
+  const updateEventInStorage = (updates: Partial<Event>) => {
     const storedEvents = localStorage.getItem('events');
     if (storedEvents && event) {
       const allEvents: Event[] = JSON.parse(storedEvents);
       const eventIndex = allEvents.findIndex(e => e.id === event.id);
       if (eventIndex !== -1) {
-        allEvents[eventIndex] = { ...allEvents[eventIndex], guests: updatedGuests };
+        allEvents[eventIndex] = { ...allEvents[eventIndex], ...updates };
         localStorage.setItem('events', JSON.stringify(allEvents));
         setEvent({ ...allEvents[eventIndex] });
       }
@@ -127,7 +136,7 @@ export default function EventPage() {
       };
       const updatedGuests = [newGuest, ...guests];
       setGuests(updatedGuests);
-      updateGuestsInStorage(updatedGuests);
+      updateEventInStorage({ guests: updatedGuests });
       setNewGuestName('');
       setNewGuestEmail('');
     }
@@ -136,13 +145,13 @@ export default function EventPage() {
   const handleDeleteGuest = (guestId: string) => {
     const updatedGuests = guests.filter((guest) => guest.id !== guestId);
     setGuests(updatedGuests);
-    updateGuestsInStorage(updatedGuests);
+    updateEventInStorage({ guests: updatedGuests });
   };
   
   const handleRsvpChange = (guestId: string, rsvp: Guest['rsvp']) => {
     const updatedGuests = guests.map(guest => guest.id === guestId ? { ...guest, rsvp } : guest);
     setGuests(updatedGuests);
-    updateGuestsInStorage(updatedGuests);
+    updateEventInStorage({ guests: updatedGuests });
   };
 
   const handleEditClick = (guest: Guest) => {
@@ -163,9 +172,20 @@ export default function EventPage() {
           : guest
       );
       setGuests(updatedGuests);
-      updateGuestsInStorage(updatedGuests);
+      updateEventInStorage({ guests: updatedGuests });
       handleCancelEdit();
     }
+  };
+
+  const handleTasksChange = (updatedTasks: Task[]) => {
+    setTasks(updatedTasks);
+    updateEventInStorage({ tasks: updatedTasks });
+  };
+
+  const handleBudgetUpdate = (total: number, items: BudgetItem[]) => {
+    const updatedBudget = { total, items };
+    setBudget(updatedBudget);
+    updateEventInStorage({ budget: updatedBudget });
   };
 
   if (event === undefined) {
@@ -190,7 +210,6 @@ export default function EventPage() {
   }
 
   const messages = messagesByEvent[params.id] || [];
-  const tasks = tasksByEvent[params.id] || [];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -265,7 +284,7 @@ export default function EventPage() {
               </TabsTrigger>
               <TabsTrigger value="tasks">
                 <ClipboardCheck className="mr-2 h-4 w-4" />
-                Tasks
+                Tasks ({tasks.length})
               </TabsTrigger>
               <TabsTrigger value="budget">
                 <PiggyBank className="mr-2 h-4 w-4" />
@@ -434,7 +453,7 @@ export default function EventPage() {
                   <CardTitle className="font-headline text-2xl">Task List</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <TaskList initialTasks={tasks} />
+                  <TaskList initialTasks={tasks} onTasksChange={handleTasksChange} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -445,7 +464,11 @@ export default function EventPage() {
                   <CardTitle className="font-headline text-2xl">Budget Tracker</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <BudgetTracker />
+                  <BudgetTracker 
+                    initialTotalBudget={budget.total} 
+                    initialItems={budget.items} 
+                    onUpdate={handleBudgetUpdate} 
+                  />
                 </CardContent>
               </Card>
             </TabsContent>

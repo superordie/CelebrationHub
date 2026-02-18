@@ -9,22 +9,17 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Trash2, Save, Edit, X } from 'lucide-react';
+import type { BudgetItem } from '@/lib/types';
 
-interface BudgetItem {
-  id: string;
-  name: string;
-  amount: number;
+interface BudgetTrackerProps {
+  initialTotalBudget: number;
+  initialItems: BudgetItem[];
+  onUpdate?: (total: number, items: BudgetItem[]) => void;
 }
 
-const initialItems: BudgetItem[] = [
-  { id: '1', name: 'Venue', amount: 1500 },
-  { id: '2', name: 'Catering', amount: 1200 },
-  { id: '3', name: 'Decorations', amount: 300 },
-];
-
-export function BudgetTracker() {
+export function BudgetTracker({ initialTotalBudget, initialItems, onUpdate }: BudgetTrackerProps) {
   const [items, setItems] = useState<BudgetItem[]>(initialItems);
-  const [totalBudget, setTotalBudget] = useState(5000);
+  const [totalBudget, setTotalBudget] = useState(initialTotalBudget);
   const [newItemName, setNewItemName] = useState('');
   const [newItemAmount, setNewItemAmount] = useState('');
   
@@ -33,8 +28,10 @@ export function BudgetTracker() {
   const [editedItem, setEditedItem] = useState<{name: string, amount: string} | null>(null);
 
   useEffect(() => {
-    setEditableBudget(totalBudget.toString());
-  }, [totalBudget]);
+    setItems(initialItems);
+    setTotalBudget(initialTotalBudget);
+    setEditableBudget(initialTotalBudget.toString());
+  }, [initialItems, initialTotalBudget]);
 
 
   const totalSpent = items.reduce((sum, item) => sum + item.amount, 0);
@@ -51,7 +48,9 @@ export function BudgetTracker() {
           name: newItemName.trim(),
           amount: newAmount,
         };
-        setItems([...items, newItem]);
+        const updatedItems = [...items, newItem];
+        setItems(updatedItems);
+        onUpdate?.(totalBudget, updatedItems);
         setNewItemName('');
         setNewItemAmount('');
       }
@@ -59,7 +58,9 @@ export function BudgetTracker() {
   };
 
   const handleDeleteItem = (itemId: string) => {
-    setItems(items.filter(item => item.id !== itemId));
+    const updatedItems = items.filter(item => item.id !== itemId);
+    setItems(updatedItems);
+    onUpdate?.(totalBudget, updatedItems);
   };
   
   const handleUpdateBudget = (e: React.FormEvent) => {
@@ -67,6 +68,7 @@ export function BudgetTracker() {
     const newBudgetValue = parseFloat(editableBudget);
     if (!isNaN(newBudgetValue) && newBudgetValue >= 0) {
       setTotalBudget(newBudgetValue);
+      onUpdate?.(newBudgetValue, items);
     }
   };
 
@@ -84,11 +86,13 @@ export function BudgetTracker() {
     if (editedItem && editedItem.name.trim() && editedItem.amount) {
       const newAmount = parseFloat(editedItem.amount);
       if (!isNaN(newAmount) && newAmount >= 0) {
-        setItems(items.map(item => 
+        const updatedItems = items.map(item => 
           item.id === itemId 
             ? { ...item, name: editedItem.name.trim(), amount: newAmount } 
             : item
-        ));
+        );
+        setItems(updatedItems);
+        onUpdate?.(totalBudget, updatedItems);
         handleCancelEdit();
       }
     }

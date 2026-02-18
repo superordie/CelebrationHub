@@ -1,3 +1,9 @@
+export interface BudgetItem {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 export interface Event {
   id: string;
   name: string;
@@ -7,6 +13,11 @@ export interface Event {
   description: string;
   imageUrl: string;
   guests?: Guest[];
+  tasks?: Task[];
+  budget?: {
+    total: number;
+    items: BudgetItem[];
+  };
 }
 
 export interface Guest {
