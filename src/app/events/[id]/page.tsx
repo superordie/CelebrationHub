@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import {
+  initialEvents,
   guestsByEvent,
   messagesByEvent,
   tasksByEvent,
@@ -67,12 +68,25 @@ export default function EventPage() {
   const [editedGuestData, setEditedGuestData] = useState<{name: string; email: string} | null>(null);
 
   useEffect(() => {
-    const storedEvents = localStorage.getItem('events');
+    let storedEvents = localStorage.getItem('events');
+    
+    // Seed localStorage if it doesn't exist yet
+    if (!storedEvents) {
+      const eventsWithGuests = initialEvents.map(e => ({
+        ...e,
+        guests: guestsByEvent[e.id] || []
+      }));
+      localStorage.setItem('events', JSON.stringify(eventsWithGuests));
+      storedEvents = JSON.stringify(eventsWithGuests);
+    }
+
     if (storedEvents) {
       const allEvents: Event[] = JSON.parse(storedEvents);
       const currentEvent = allEvents.find((e) => e.id === params.id);
+      
       if (currentEvent) {
         let eventToSet = { ...currentEvent };
+        // Handle potential legacy image data
         if ((eventToSet as any).imageId && !eventToSet.imageUrl) {
           const placeholder = PlaceHolderImages.find(
             (p) => p.id === (eventToSet as any).imageId
@@ -86,9 +100,6 @@ export default function EventPage() {
         setEvent(null);
         setGuests([]);
       }
-    } else {
-      setEvent(null);
-      setGuests([]);
     }
   }, [params.id]);
 
@@ -100,7 +111,7 @@ export default function EventPage() {
       if (eventIndex !== -1) {
         allEvents[eventIndex] = { ...allEvents[eventIndex], guests: updatedGuests };
         localStorage.setItem('events', JSON.stringify(allEvents));
-        setEvent(allEvents[eventIndex]);
+        setEvent({ ...allEvents[eventIndex] });
       }
     }
   };
